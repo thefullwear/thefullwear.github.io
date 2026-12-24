@@ -81,7 +81,7 @@ a:hover { text-decoration-color: currentColor; }
 .time.morning, .time.day { color: var(--morning); }
 .time.afternoon { color: var(--afternoon); }
 .time.evening { color: var(--evening); }
-.time.all-day { color: var(--all-day); }
+.time.all-day, .time.scent-of-the-day { color: var(--all-day); }
 
 /* Post */
 .post-head { margin-bottom: 24px; }

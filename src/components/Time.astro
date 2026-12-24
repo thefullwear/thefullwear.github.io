@@ -1,4 +1,4 @@
 ---
 const { time } = Astro.props as { time?: string };
 ---
-{time && <span class:list={["time", time.replace(" ", "-")]}>{time}</span>}
+{time && <span class:list={["time", time.replaceAll(" ", "-")]}>{time}</span>}

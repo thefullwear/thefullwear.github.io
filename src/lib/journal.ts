@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type Wear = CollectionEntry<"wears">;
 export type Monthly = CollectionEntry<"monthly">;
 
-const ORDER = ["morning", "day", "all day", "afternoon", "evening"];
+const ORDER = ["morning", "day", "all day", "scent of the day", "afternoon", "evening"];
 const rank = (w: Wear) => (w.data.time ? ORDER.indexOf(w.data.time) : ORDER.length);
 
 /** Apóstrofos e aspas curvos, como o Astro já faz no corpo do relato. */

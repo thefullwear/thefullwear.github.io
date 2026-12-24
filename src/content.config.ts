@@ -13,7 +13,7 @@ const wears = defineCollection({
       date,
       // Mais de um perfume = usados juntos (layering).
       fragrances: z.array(z.object({ name: z.string(), house: z.string().default("") })).min(1),
-      time: z.enum(["morning", "day", "all day", "afternoon", "evening"]).optional(),
+      time: z.enum(["morning", "day", "all day", "scent of the day", "afternoon", "evening"]).optional(),
       rating: z.number().min(0).max(10).optional(),
       longevity: z.number().optional(),
       projection: level.optional(),
