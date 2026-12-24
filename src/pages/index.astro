@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import WearItem from "../components/WearItem.astro";
+import { site } from "../config";
+import { dayHeading, getMonthly, getWears, monthlyPath } from "../lib/journal";
+const wears = await getWears();
+const monthly = await getMonthly();
+const days = [...new Set([...wears, ...monthly].map((e) => e.data.date))].sort().reverse();
+---
+<Base title={site.name}>
+  <h1 class="visually-hidden">Journal</h1>
+  {days.map((day) => (
+    <section class="day">
+      <h2><time datetime={day}>{dayHeading(day)}</time></h2>
+      <ul>
+        {monthly.filter((m) => m.data.date === day).map((m) => (
+          <li class="wear"><h3 class="name-house"><a href={monthlyPath(m)}>{m.data.title}</a>{" "}<span class="house">Monthly wrap</span></h3></li>
+        ))}
+        {wears.filter((w) => w.data.date === day).map((w) => <WearItem wear={w} />)}
+      </ul>
+    </section>
+  ))}
+</Base>

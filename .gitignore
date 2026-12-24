@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+*.log
+
+# Os relatos e as fotos vêm do Notion a cada publicação e não ficam no GitHub.
+src/content/wears/

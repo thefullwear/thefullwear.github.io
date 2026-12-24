@@ -1,0 +1,11 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMonthly, monthlyPath } from "../../lib/journal";
+const monthly = await getMonthly();
+---
+<Base title="Monthly">
+  <h1 class="page-title">Monthly</h1>
+  <ul class="plain">
+    {monthly.map((m) => <li><a href={monthlyPath(m)}>{m.data.title}</a></li>)}
+  </ul>
+</Base>

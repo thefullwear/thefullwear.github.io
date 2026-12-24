@@ -1,0 +1,16 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { getMonthly, shortDate, type Monthly } from "../../lib/journal";
+export async function getStaticPaths() {
+  return (await getMonthly()).map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Monthly };
+const { Content } = await render(m);
+---
+<Base title={m.data.title}>
+  <article>
+    <header class="post-head"><h1>{m.data.title}</h1><p>Monthly wrap, {shortDate(m.data.date)}</p></header>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>

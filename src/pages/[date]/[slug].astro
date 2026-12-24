@@ -1,0 +1,67 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Time from "../../components/Time.astro";
+import { curly, excerpt, getWears, hasText, houseOf, nameOf, pathOf, shortDate, slugOf, type Wear } from "../../lib/journal";
+
+export async function getStaticPaths() {
+  const all = await getWears();
+  return all.filter(hasText).map((wear) => ({
+    params: { date: wear.data.date, slug: slugOf(wear) },
+    props: { wear, sameDay: all.filter((w) => w.data.date === wear.data.date && w.id !== wear.id) },
+  }));
+}
+const { wear, sameDay } = Astro.props as { wear: Wear; sameDay: Wear[] };
+const { Content } = await render(wear);
+const d = wear.data;
+const list = (xs: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(xs);
+const sprays = [d.sprays, d.applied.length ? list(d.applied) : undefined].filter((x) => x !== undefined).join(", ");
+const weather = [d.temperature !== undefined ? `${d.temperature} °C` : undefined, d.weather].filter(Boolean).join(", ");
+const rows = [
+  ["Longevity", d.longevity !== undefined ? `${d.longevity} h` : ""],
+  ["Projection", d.projection ?? ""],
+  ["Sillage", d.sillage ?? ""],
+  ["Sprays", sprays],
+  ["Weather", weather],
+  ["Where", d.where.join(", ")],
+  ["Mood", d.mood.join(", ")],
+].filter(([, v]) => v);
+---
+<Base title={`${nameOf(wear)}, ${shortDate(d.date)}`} description={excerpt(wear.body!)}>
+  <article>
+    <header class="post-head">
+      <h1>{nameOf(wear)}</h1>
+      <p>{houseOf(wear)}</p>
+    </header>
+    <div class="sheet">
+      {d.photo === "placeholder" && <div class="photo empty">Your photo, 4:5</div>}
+      {d.photo && d.photo !== "placeholder" && (
+        <Image class="photo" src={d.photo} alt={`Bottle of ${nameOf(wear)}, ${houseOf(wear)}`} width={640} loading="eager" />
+      )}
+      <dl>
+        <div><dt>Worn</dt><dd><time datetime={d.date}>{shortDate(d.date)}</time>{d.time && ", "}<Time time={d.time} /></dd></div>
+        {d.rating !== undefined && <div><dt>Rating</dt><dd><b>{d.rating}</b>/10</dd></div>}
+        {rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+    <div class="prose">
+      <Content />
+      {d.applicationNotes && <><h2>Application</h2><p>{curly(d.applicationNotes)}</p></>}
+      {d.performanceNotes && <><h2>Performance</h2><p>{curly(d.performanceNotes)}</p></>}
+    </div>
+    {sameDay.length > 0 && (
+      <section class="same-day">
+        <h2>Same day</h2>
+        <ul>
+          {sameDay.map((w) => (
+            <li class="name-house">
+              <Time time={w.data.time} />
+              {hasText(w) ? <a href={pathOf(w)}>{nameOf(w)}</a> : <span>{nameOf(w)}</span>}{" "}<span class="house">{houseOf(w)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>

@@ -1,0 +1,25 @@
+---
+import Time from "./Time.astro";
+import { excerpt, hasText, houseOf, nameOf, pathOf, type Wear } from "../lib/journal";
+const { wear } = Astro.props as { wear: Wear };
+const d = wear.data;
+---
+<li class="wear">
+  <div class="wear-head">
+    <h3 class="name-house">
+      {hasText(wear) ? <a href={pathOf(wear)}>{nameOf(wear)}</a> : <span>{nameOf(wear)}</span>}{" "}<span class="house">{houseOf(wear)}</span>
+    </h3>
+    {d.rating !== undefined && <span class="rating"><b>{d.rating}</b>/10</span>}
+  </div>
+  {hasText(wear) && <p class="excerpt">{excerpt(wear.body!)}</p>}
+  {(d.time || d.longevity !== undefined || d.projection || d.sillage) && <p class="meta">
+    <Time time={d.time} />
+    {d.longevity !== undefined && <span>{d.longevity} h</span>}
+    {(d.projection || d.sillage) && (
+      <span class="pair">
+        {d.projection && <span>projection {d.projection}</span>}
+        {d.sillage && <span>sillage {d.sillage}</span>}
+      </span>
+    )}
+  </p>}
+</li>
