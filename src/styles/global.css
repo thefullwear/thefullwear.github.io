@@ -64,17 +64,19 @@ a:hover { text-decoration-color: currentColor; }
   :root:not([data-theme="light"]) .icon-moon { display: none; }
 }
 
-/* Lista */
-.day { margin-bottom: 40px; }
+/* Lista. O espaço cresce com a distância entre as informações:
+   8px dentro de um lançamento, 24px da data ao primeiro, 40px entre lançamentos, 72px entre dias. */
+.day + .day { margin-top: 72px; }
 .day > h2 {
-  margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  margin-bottom: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
   font-family: var(--mono); color: var(--muted);
 }
-.wear { margin-bottom: 24px; }
+.wear + .wear { margin-top: 40px; }
+.wear > * + * { margin-top: 8px; }
 .wear-head { display: flex; align-items: baseline; gap: 16px; }
 .name-house { display: flex; flex-wrap: wrap; gap: 0 12px; min-width: 0; overflow-wrap: anywhere; }
 .house, .excerpt { color: var(--muted); }
-.excerpt { margin: 2px 0; overflow-wrap: anywhere; }
+.excerpt { overflow-wrap: anywhere; }
 .rating { flex: none; margin-left: auto; font-family: var(--mono); color: var(--muted); }
 .meta, .pair { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .meta { font: 14px/24px var(--mono); color: var(--muted); }
