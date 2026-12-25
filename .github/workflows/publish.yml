@@ -1,10 +1,14 @@
 name: Publish
 
 # Lê no Notion os registros marcados com "Publish" e publica o site.
-# Todo dia às 7h10 (Brasília), a cada envio para a main, ou pelo botão "Run workflow".
+# Todo dia às 5h23, 6h23 e 7h23 (Brasília), a cada envio para a main, ou pelo botão
+# "Run workflow". São três horários porque o GitHub pode atrasar ou descartar
+# tarefas agendadas; repetir não causa problema.
 on:
   schedule:
-    - cron: "10 10 * * *"
+    - cron: "23 8 * * *"
+    - cron: "23 9 * * *"
+    - cron: "23 10 * * *"
   push:
     branches: [main]
   workflow_dispatch:
