@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import Journal from "../components/Journal.astro";
-import { getMonthly, getWears, journalMonths, monthName } from "../lib/journal";
+import { getWears, journalMonths, monthName } from "../lib/journal";
 export async function getStaticPaths() {
-  return journalMonths([...(await getWears()), ...(await getMonthly())]).map((month) => ({ params: { month } }));
+  return journalMonths(await getWears()).map((month) => ({ params: { month } }));
 }
 const { month } = Astro.params;
 ---

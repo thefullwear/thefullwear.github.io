@@ -3,7 +3,7 @@ import { calendarMonths, getMonthly, getWears, hasText, journalMonths, journalPa
 export async function GET({ site: base }: APIContext) {
   const paths = [
     "/", "/calendar/", "/about/", "/monthly/",
-    ...journalMonths([...(await getWears()), ...(await getMonthly())]).map(journalPath),
+    ...journalMonths(await getWears()).map(journalPath),
     ...calendarMonths(await getWears()).map(monthPath),
     ...(await getMonthly()).map(monthlyPath),
     ...(await getWears()).filter(hasText).map(pathOf),

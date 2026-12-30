@@ -8,7 +8,7 @@ export async function getStaticPaths() {
   return (await getMonthly()).map((m) => ({ params: { id: m.id }, props: { m } }));
 }
 const { m } = Astro.props as { m: Monthly };
-const { Content } = await render(m);
+const Content = m.note?.body?.trim() ? (await render(m.note)).Content : undefined;
 const ids = (await getMonthly()).map((x) => x.id);
 const at = ids.indexOf(m.id);
 const wears = (await getWears()).filter((w) => w.data.date.startsWith(m.id));
@@ -35,7 +35,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
       <a href={journalPath(m.id)}>Journal</a>
       <a href={monthPath(m.id)}>Calendar</a>
     </MonthHeader>
-    {m.body?.trim() && <div class="prose"><Content /></div>}
+    {Content && <div class="prose"><Content /></div>}
 
     {times.length > 0 && (
       <section class="times">

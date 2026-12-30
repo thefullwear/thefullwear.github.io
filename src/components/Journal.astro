@@ -6,10 +6,11 @@ import { dayHeading, getMonthly, getWears, journalMonths, journalPath, monthlyPa
 const { month, others = "Other months" } = Astro.props as { month?: string; others?: string };
 const wears = await getWears();
 const monthly = await getMonthly();
-const months = journalMonths([...wears, ...monthly]);
+const months = journalMonths(wears);
 const shown = month ?? months[0];
 const rest = months.filter((m) => m !== shown);
-const days = [...new Set([...wears, ...monthly].map((e) => e.data.date))].filter((d) => shown && d.startsWith(shown)).sort().reverse();
+// Na página principal, o resumo do dia 1º aparece no topo antes de o mês novo ter o primeiro uso.
+const days = [...new Set([...wears, ...monthly].map((e) => e.data.date))].filter((d) => shown && (d.startsWith(shown) || (!month && d > shown))).sort().reverse();
 const at = months.indexOf(shown);
 ---
 {month && (

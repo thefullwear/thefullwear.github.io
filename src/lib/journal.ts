@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export type Wear = CollectionEntry<"wears">;
-export type Monthly = CollectionEntry<"monthly">;
+export type Monthly = { id: string; data: { title: string; date: string }; note?: CollectionEntry<"monthly"> };
 
 const ORDER = ["morning", "day", "all day", "scent of the day", "afternoon", "evening"];
 const rank = (w: Wear) => (w.data.time ? ORDER.indexOf(w.data.time) : ORDER.length);
@@ -23,8 +23,20 @@ export async function getWears(): Promise<Wear[]> {
     (a, b) => b.data.date.localeCompare(a.data.date) || rank(a) - rank(b) || a.id.localeCompare(b.id),
   );
 }
+/**
+ * Um resumo por mês encerrado, com data do dia 1º seguinte. Surge sozinho na primeira publicação do mês novo.
+ * Um arquivo em src/content/monthly/ (2026-11.md) é opcional: troca o título ou a data e acrescenta um texto.
+ */
 export async function getMonthly(): Promise<Monthly[]> {
-  return (await getCollection("monthly")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+  const now = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(0, 7);
+  const notes = await getCollection("monthly");
+  const months = new Set([...(await getWears()).map((w) => w.data.date.slice(0, 7)).filter((m) => m < now), ...notes.map((n) => n.id)]);
+  return [...months].sort().reverse().map((id) => {
+    const note = notes.find((n) => n.id === id);
+    const [y, m] = id.split("-").map(Number);
+    const date = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+    return { id, data: note?.data ?? { title: `${monthName(id)} in fragrances`, date }, note };
+  });
 }
 
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) =>
@@ -33,9 +45,9 @@ export const shortDate = (iso: string) =>
   fmt(iso, { day: "numeric", month: "short", year: "numeric" }).replace("Sept", "Sep");
 export const dayHeading = (iso: string) => `${fmt(iso, { weekday: "short" })} ${shortDate(iso)}`;
 
-/** Meses com lançamentos, do mais recente ao mais antigo. A página principal mostra o primeiro. */
-export const journalMonths = (entries: (Wear | Monthly)[]) =>
-  [...new Set(entries.map((e) => e.data.date.slice(0, 7)))].sort().reverse();
+/** Meses com usos, do mais recente ao mais antigo. A página principal mostra o primeiro. */
+export const journalMonths = (wears: Wear[]) =>
+  [...new Set(wears.map((w) => w.data.date.slice(0, 7)))].sort().reverse();
 export const journalPath = (month: string) => `/${month}/`;
 
 /* Calendário */
