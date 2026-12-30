@@ -1,0 +1,41 @@
+---
+// Os lançamentos de um mês e, no fim, a lista dos outros meses.
+import MonthHeader from "./MonthHeader.astro";
+import WearItem from "./WearItem.astro";
+import { dayHeading, getMonthly, getWears, journalMonths, journalPath, monthlyPath, monthName, monthPath } from "../lib/journal";
+const { month, others = "Other months" } = Astro.props as { month?: string; others?: string };
+const wears = await getWears();
+const monthly = await getMonthly();
+const months = journalMonths([...wears, ...monthly]);
+const shown = month ?? months[0];
+const rest = months.filter((m) => m !== shown);
+const days = [...new Set([...wears, ...monthly].map((e) => e.data.date))].filter((d) => shown && d.startsWith(shown)).sort().reverse();
+const at = months.indexOf(shown);
+---
+{month && (
+  <MonthHeader month={month} wears={wears.filter((w) => w.data.date.startsWith(month))} prev={months[at + 1]} next={months[at - 1]} path={journalPath}>
+    <a href={monthPath(month)}>Calendar</a>
+  </MonthHeader>
+)}
+{days.map((day) => (
+  <section class="day" id={day}>
+    <h2><time datetime={day}>{dayHeading(day)}</time></h2>
+    <ul>
+      {monthly.filter((m) => m.data.date === day).map((m) => (
+        <li class="wear"><h3 class="name-house"><a href={monthlyPath(m)}>{m.data.title}</a>{" "}<span class="house">Monthly wrap</span></h3></li>
+      ))}
+      {wears.filter((w) => w.data.date === day).map((w) => <WearItem wear={w} />)}
+    </ul>
+  </section>
+))}
+{rest.length > 0 && (
+  <nav class="rows" aria-labelledby="months">
+    <h2 id="months">{others}</h2>
+    <ul>
+      {rest.map((m) => {
+        const [name, year] = monthName(m).split(" ");
+        return <li><a class="row" href={m === months[0] ? "/" : journalPath(m)}><span>{name}</span>{" "}<span>{year}</span></a></li>;
+      })}
+    </ul>
+  </nav>
+)}

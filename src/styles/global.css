@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --bg: #fff; --fg: #171717; --muted: #6b6b6b; --faint: #8a8a8a; --line: #e6e6e6; --slot: #f4f4f4;
+  --name: #525252; --rest: #767676;
   --morning: #8a6100; --afternoon: #b04a12; --evening: #2f5fae; --all-day: #1f7368;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -11,12 +12,14 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #111110; --fg: #eeeeec; --muted: #b5b3ad; --faint: #77756f; --line: #373732; --slot: #1d1d1b;
+    --name: #cbc9c3; --rest: #8f8d86;
     --morning: #d9ae4a; --afternoon: #e8935f; --evening: #8fb0ea; --all-day: #6cbcae;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #111110; --fg: #eeeeec; --muted: #b5b3ad; --faint: #77756f; --line: #373732; --slot: #1d1d1b;
+  --name: #cbc9c3; --rest: #8f8d86;
   --morning: #d9ae4a; --afternoon: #e8935f; --evening: #8fb0ea; --all-day: #6cbcae;
 }
 
@@ -55,6 +58,12 @@ a:hover { text-decoration-color: currentColor; }
   border: 0; background: none; color: var(--muted); cursor: pointer;
 }
 :root[data-js] .theme-toggle { display: grid; }
+/* No celular: nome e tema na primeira linha, menu na segunda. */
+@media (max-width: 599px) {
+  .site-header { position: relative; flex-direction: column; align-items: flex-start; }
+  .site-header .home { line-height: 32px; }
+  .theme-toggle { position: absolute; top: 0; right: 0; margin: 0 -8px 0 0; }
+}
 .theme-toggle:hover { color: var(--fg); }
 .icon-sun { display: none; }
 :root[data-theme="dark"] .icon-sun { display: block; }
@@ -66,7 +75,7 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Lista. O espaço cresce com a distância entre as informações:
    8px dentro de um lançamento, 24px da data ao primeiro, 40px entre lançamentos, 72px entre dias. */
-.day + .day { margin-top: 72px; }
+section.day + section.day { margin-top: 72px; }
 .day > h2 {
   margin-bottom: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
   font-family: var(--mono); color: var(--muted);
@@ -84,6 +93,16 @@ a:hover { text-decoration-color: currentColor; }
 .time.afternoon { color: var(--afternoon); }
 .time.evening { color: var(--evening); }
 .time.all-day, .time.scent-of-the-day { color: var(--all-day); }
+
+/* Listas com linhas finas: outros meses e resumo do mês. Nome à esquerda, número à direita. */
+.rows { margin-top: 72px; }
+.rows + .rows { margin-top: 56px; }
+.rows h2 { padding-bottom: 8px; font-family: var(--mono); color: var(--muted); }
+.rows h2, .rows li { border-bottom: 1px solid var(--line); }
+.rows a.row { text-decoration: none; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.row > span:last-child { flex: none; font-family: var(--mono); color: var(--muted); }
+.rows a.row:hover > span:first-child { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
 
 /* Post */
 .post-head { margin-bottom: 24px; }

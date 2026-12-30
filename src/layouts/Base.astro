@@ -30,6 +30,8 @@ const here = Astro.url.pathname;
       <header class="site-header">
         <a class="home" href="/">{site.name}</a>
         <nav aria-label="Main">
+          <a href="/" aria-current={here === "/" ? "page" : /^\/\d{4}-/.test(here) ? "true" : undefined}>Journal</a>
+          <a href="/calendar/" aria-current={here.startsWith("/calendar/") ? "page" : undefined}>Calendar</a>
           <a href="/monthly/" aria-current={here.startsWith("/monthly/") ? "page" : undefined}>Monthly</a>
           <a href="/about/" aria-current={here === "/about/" ? "page" : undefined}>About</a>
           <a href="/rss.xml">RSS</a>

@@ -33,6 +33,60 @@ export const shortDate = (iso: string) =>
   fmt(iso, { day: "numeric", month: "short", year: "numeric" }).replace("Sept", "Sep");
 export const dayHeading = (iso: string) => `${fmt(iso, { weekday: "short" })} ${shortDate(iso)}`;
 
+/** Meses com lançamentos, do mais recente ao mais antigo. A página principal mostra o primeiro. */
+export const journalMonths = (entries: (Wear | Monthly)[]) =>
+  [...new Set(entries.map((e) => e.data.date.slice(0, 7)))].sort().reverse();
+export const journalPath = (month: string) => `/${month}/`;
+
+/* Calendário */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const monthName = (month: string) => fmt(`${month}-01`, { month: "long", year: "numeric" });
+export const monthPath = (month: string) => `/calendar/${month}/`;
+/** Todos os meses entre o primeiro e o último uso, do mais antigo ao mais recente. */
+export function calendarMonths(wears: Wear[]): string[] {
+  const dates = wears.map((w) => w.data.date.slice(0, 7)).sort();
+  const out: string[] = [];
+  for (let m = dates[0]; m && m <= dates.at(-1)!; ) {
+    out.push(m);
+    const [y, n] = m.split("-").map(Number);
+    m = n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, "0")}`;
+  }
+  return out;
+}
+/** O perfume que representa o dia: o "scent of the day" ou, na falta dele, o de maior nota. */
+export const mainWear = (ws: Wear[]): Wear | undefined =>
+  ["scent of the day", "all day", "day"].map((t) => ws.find((w) => w.data.time === t)).find(Boolean) ??
+  [...ws].sort((a, b) => (b.data.rating ?? 0) - (a.data.rating ?? 0))[0];
+/** Média das notas, só quando pelo menos metade dos usos tem nota. */
+export function averageRating(ws: Wear[]): string | undefined {
+  const r = ws.flatMap((w) => w.data.rating ?? []);
+  return r.length && r.length * 2 >= ws.length ? (r.reduce((a, b) => a + b) / r.length).toFixed(1) : undefined;
+}
+export const sprayCount = (ws: Wear[]) => ws.reduce((n, w) => n + (w.data.sprays ?? 0), 0);
+export const fragranceCount = (ws: Wear[]) =>
+  new Set(ws.flatMap((w) => w.data.fragrances.map((f) => `${f.name}|${f.house}`))).size;
+
+/* Resumo do mês */
+export type Count = { name: string; house?: string; n: number };
+/** Conta e ordena do maior para o menor. `alone` desempata pelos usos sem layering; depois vale o mais recente. */
+export function countBy(items: { name: string; house?: string; alone?: boolean; date: string }[]): Count[] {
+  const map = new Map<string, Count & { alone: number; last: string }>();
+  for (const { name, house, alone, date } of items) {
+    const c = map.get(`${name}|${house}`) ?? { name, house, n: 0, alone: 0, last: "" };
+    c.n++;
+    if (alone) c.alone++;
+    if (date > c.last) c.last = date;
+    map.set(`${name}|${house}`, c);
+  }
+  return [...map.values()].sort((a, b) => b.n - a.n || b.alone - a.alone || b.last.localeCompare(a.last) || a.name.localeCompare(b.name));
+}
+/** Os primeiros da lista, sem cortar um empate no meio quando sobram pelo menos três. */
+export function top(list: Count[], max = 5): Count[] {
+  const cut = list.slice(0, max);
+  const whole = cut.filter((c) => c.n > (list[max]?.n ?? 0));
+  return whole.length >= 3 ? whole : cut;
+}
+
 /** Primeiras frases inteiras do relato, até cerca de 180 caracteres. */
 export function excerpt(text: string, max = 180): string {
   const t = curly(text.replace(/\\([\\*_`[\]<>#~|\-+=.)])/g, "$1").replace(/\s+/g, " ").trim());

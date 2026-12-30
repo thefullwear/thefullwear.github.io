@@ -1,8 +1,10 @@
 import type { APIContext } from "astro";
-import { getMonthly, getWears, hasText, monthlyPath, pathOf } from "../lib/journal";
+import { calendarMonths, getMonthly, getWears, hasText, journalMonths, journalPath, monthlyPath, monthPath, pathOf } from "../lib/journal";
 export async function GET({ site: base }: APIContext) {
   const paths = [
-    "/", "/about/", "/monthly/",
+    "/", "/calendar/", "/about/", "/monthly/",
+    ...journalMonths([...(await getWears()), ...(await getMonthly())]).map(journalPath),
+    ...calendarMonths(await getWears()).map(monthPath),
     ...(await getMonthly()).map(monthlyPath),
     ...(await getWears()).filter(hasText).map(pathOf),
   ];

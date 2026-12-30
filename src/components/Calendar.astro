@@ -1,0 +1,158 @@
+---
+import MonthHeader from "./MonthHeader.astro";
+import Time from "./Time.astro";
+import { averageRating, calendarMonths, dayHeading, hasText, houseOf, journalPath, mainWear, monthName, monthPath, nameOf, pathOf, plural, type Wear } from "../lib/journal";
+const { month, wears } = Astro.props as { month: string; wears: Wear[] };
+
+const months = calendarMonths(wears);
+const at = months.indexOf(month);
+const [prev, next] = [months[at - 1], months[at + 1]];
+const mine = wears.filter((w) => w.data.date.startsWith(month));
+const [y, m] = month.split("-").map(Number);
+const days = Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => {
+  const date = `${month}-${String(i + 1).padStart(2, "0")}`;
+  const ws = mine.filter((w) => w.data.date === date);
+  return { date, n: i + 1, weekday: dayHeading(date).slice(0, 3), ws, main: mainWear(ws), average: averageRating(ws) };
+});
+const pads = Array.from({ length: (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7 });
+// Legenda: só os horários usados no mês.
+const times = ["morning", "day", "afternoon", "evening", "all day", "scent of the day"].filter((t) => mine.some((w) => w.data.time === t));
+const slot = (w: Wear) => ["time", (w.data.time ?? "").replaceAll(" ", "-")];
+---
+{/* "Summary" é a mesma página com #summary no endereço: o CSS mostra uma versão ou a outra. */}
+<div class="cal" id="summary">
+  <MonthHeader month={month} wears={mine} prev={prev} next={next} path={monthPath}>
+    <a class="full" href="#summary">Summary</a>
+    <a class="brief" href="#calendar">Full calendar</a>
+  </MonthHeader>
+
+  <div class="grid full">
+    {pads.map(() => <span class="pad" />)}
+    {days.map((d) => d.main ? (
+      <a class="cell" href={`${journalPath(month)}#${d.date}`} data-day={d.date}>
+        <span class="date"><b>{d.n}</b> {d.weekday}</span>
+        <span class="name">{nameOf(d.main)}</span>
+        {d.ws.length > 1 && <span>+ {d.ws.length - 1} more</span>}
+        {d.main.data.rating !== undefined && <span class="score"><b>{d.main.data.rating}</b>/10</span>}
+      </a>
+    ) : (
+      <div class="cell none"><span class="date">{d.n} {d.weekday}</span></div>
+    ))}
+  </div>
+
+  <div class="brief">
+    <div class="grid week" aria-hidden="true">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((w) => <span>{w}</span>)}</div>
+    <div class="grid small">
+      {pads.map(() => <span class="pad" />)}
+      {days.map((d) => d.main ? (
+        <a class="cell" href={`${journalPath(month)}#${d.date}`} data-day={d.date}
+          aria-label={`${dayHeading(d.date)}, ${plural(d.ws.length, "wear")}${d.average ? `, average ${d.average}` : ""}`}>
+          <span class="date"><b>{d.n}</b></span>
+          <span class="line">{d.ws.map((w) => <i class:list={slot(w)} />)}</span>
+          <span class="score">{d.average}</span>
+        </a>
+      ) : (
+        <div class="cell none"><span class="date">{d.n}</span><span class="line" /></div>
+      ))}
+    </div>
+    <p class="key">{times.map((time) => <Time time={time} />)}</p>
+  </div>
+
+  {days.filter((d) => d.main).map((d) => (
+    <section class="open" data-panel={d.date} hidden>
+      <h2>{dayHeading(d.date)}</h2>
+      <ul>
+        {d.ws.map((w) => (
+          <li>
+            <div class="wear-head">
+              <h3 class="name-house">{hasText(w) ? <a href={pathOf(w)}>{nameOf(w)}</a> : <span>{nameOf(w)}</span>}{" "}<span class="house">{houseOf(w)}</span></h3>
+              {w.data.rating !== undefined && <span class="rating"><b>{w.data.rating}</b>/10</span>}
+            </div>
+            {w.data.time && <p class="meta"><Time time={w.data.time} /></p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  /* A margem impede que a página role ao trocar de versão. */
+  .cal { scroll-margin-top: 100vh; }
+  .cal:target .full, .cal:not(:target) .brief { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 28px 9px; }
+  .cell {
+    display: flex; flex-direction: column; padding-bottom: 10px; border-bottom: 1px solid var(--fg);
+    font-size: 13px; line-height: 20px; color: var(--rest); text-decoration: none;
+  }
+  .cell.none { border-color: var(--line); }
+  a.cell:hover, a.cell[aria-expanded="true"] { box-shadow: 0 1px 0 var(--fg); }
+  .date { margin-bottom: 6px; font: 14px/20px var(--mono); }
+  .name {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+    margin-bottom: 4px; letter-spacing: -0.01em; overflow-wrap: break-word; color: var(--name);
+  }
+  .score { margin-top: auto; font: 13px/20px var(--mono); }
+  .score b { color: var(--name); }
+
+  .week { gap: 8px; margin-bottom: 12px; font: 13px/20px var(--mono); color: var(--rest); }
+  .small { gap: 20px 8px; }
+  .small .cell { min-height: 60px; padding: 0; border: 0; }
+  .small a.cell:hover, .small a.cell[aria-expanded="true"] { box-shadow: none; }
+  .small a.cell:hover b, .small a.cell[aria-expanded="true"] b { text-decoration: underline; text-underline-offset: 3px; }
+  .small .date { margin-bottom: 4px; }
+  .small .score { margin-top: 4px; }
+  .line { display: flex; gap: 2px; height: 4px; }
+  .line i { flex: 1; background: currentColor; }
+  .none .line { height: 1px; margin-top: 3px; background: var(--line); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 32px; font: 14px/24px var(--mono); }
+
+  .open { grid-column: 1 / -1; padding: 4px 0 12px; }
+  .open h2 { margin-bottom: 12px; font-family: var(--mono); color: var(--muted); }
+  .open li + li { margin-top: 12px; }
+
+  /* No celular, três dias por linha: sete não cabem com o nome do perfume. */
+  @media (max-width: 599px) {
+    .grid.full { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; }
+    .grid.full .pad { display: none; }
+  }
+</style>
+
+<script>
+  // Sem JavaScript, o dia leva ao diário. Com ele, abre os perfumes logo abaixo da semana.
+  const cal = document.querySelector<HTMLElement>(".cal")!;
+  const panels = [...cal.querySelectorAll<HTMLElement>(".open")];
+  const links = [...cal.querySelectorAll<HTMLAnchorElement>("a.cell")];
+  let open: HTMLAnchorElement | undefined;
+
+  function show() {
+    for (const p of panels) p.hidden = true;
+    for (const a of links) a.setAttribute("aria-expanded", String(a === open));
+    const grid = open?.parentElement;
+    const panel = panels.find((p) => p.dataset.panel === open?.dataset.day);
+    if (!open || !grid || !panel) return;
+    const cells = [...grid.children].filter((c) => !c.matches(".open") && getComputedStyle(c).display !== "none");
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const end = Math.ceil((cells.indexOf(open) + 1) / columns) * columns;
+    cells[Math.min(end, cells.length) - 1].after(panel);
+    panel.hidden = false;
+  }
+  cal.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a.cell");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    open = a === open ? undefined : a;
+    show();
+  });
+  addEventListener("resize", show);
+
+  // As setas mantêm a versão escolhida (completa ou Summary).
+  const arrows = [...cal.querySelectorAll<HTMLAnchorElement>("nav a")];
+  function keepView() {
+    for (const a of arrows) a.hash = location.hash === "#summary" ? "summary" : "";
+    open = undefined;
+    show();
+  }
+  addEventListener("hashchange", keepView);
+  keepView();
+</script>

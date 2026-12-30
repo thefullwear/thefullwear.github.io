@@ -1,16 +1,77 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { getMonthly, shortDate, type Monthly } from "../../lib/journal";
+import MonthHeader from "../../components/MonthHeader.astro";
+import Time from "../../components/Time.astro";
+import { countBy, curly, getMonthly, getWears, hasText, houseOf, journalPath, monthPath, nameOf, pathOf, plural, top, averageRating, type Monthly } from "../../lib/journal";
 export async function getStaticPaths() {
   return (await getMonthly()).map((m) => ({ params: { id: m.id }, props: { m } }));
 }
 const { m } = Astro.props as { m: Monthly };
 const { Content } = await render(m);
+const ids = (await getMonthly()).map((x) => x.id);
+const at = ids.indexOf(m.id);
+const wears = (await getWears()).filter((w) => w.data.date.startsWith(m.id));
+
+// Cada perfume de um layering conta como um uso daquele perfume.
+const used = wears.flatMap((w) => w.data.fragrances.map((f) => ({ ...f, alone: w.data.fragrances.length === 1, date: w.data.date })));
+const fragrances = countBy(used).filter((f) => f.n > 1);
+const houses = countBy(used.filter((f) => f.house).map((f) => ({ name: f.house, date: f.date })));
+const places = countBy(wears.flatMap((w) => w.data.where.map((name) => ({ name, date: w.data.date }))));
+const times = countBy(wears.filter((w) => w.data.time).map((w) => ({ name: w.data.time!, date: w.data.date })));
+const layered = wears.filter((w) => w.data.fragrances.length > 1).length;
+// As melhores notas só entram quando pelo menos metade dos usos do mês tem nota.
+const best = averageRating(wears) ? [...wears].filter((w) => w.data.rating !== undefined).sort((a, b) => b.data.rating! - a.data.rating!)
+  .filter((w, i, all) => all.findIndex((x) => nameOf(x) === nameOf(w)) === i).slice(0, 5) : [];
+const sections = [
+  { title: "Most worn", rows: top(fragrances) },
+  { title: "Houses", rows: top(houses) },
+];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 ---
-<Base title={m.data.title}>
+<Base title={m.data.title} description={`${plural(wears.length, "wear")}, the most worn fragrances and houses, times of day and places.`}>
   <article>
-    <header class="post-head"><h1>{m.data.title}</h1><p>Monthly wrap, {shortDate(m.data.date)}</p></header>
-    <div class="prose"><Content /></div>
+    <MonthHeader month={m.id} wears={wears} prev={ids[at + 1]} next={ids[at - 1]} path={(id) => `/monthly/${id}/`}>
+      <a href={journalPath(m.id)}>Journal</a>
+      <a href={monthPath(m.id)}>Calendar</a>
+    </MonthHeader>
+    {m.body?.trim() && <div class="prose"><Content /></div>}
+
+    {times.length > 0 && (
+      <section class="times">
+        <h2 class="visually-hidden">Time of day</h2>
+        <div class="line" aria-hidden="true">{times.map((t) => <i class:list={["time", t.name.replaceAll(" ", "-")]} style={`flex-grow:${t.n}`} />)}</div>
+        <p>{times.map((t) => <span><Time time={t.name} /> {t.n}</span>)}</p>
+      </section>
+    )}
+    {sections.filter((s) => s.rows.length).map((s) => (
+      <section class="rows">
+        <h2>{s.title}</h2>
+        <ul>{s.rows.map((r) => <li class="row"><span class="name-house"><span>{curly(r.name)}</span>{r.house && <span class="house">{curly(r.house)}</span>}</span><span>{r.n}</span></li>)}</ul>
+      </section>
+    ))}
+    {best.length > 0 && (
+      <section class="rows">
+        <h2>Highest rated</h2>
+        <ul>{best.map((w) => <li class="row"><span class="name-house">{hasText(w) ? <a href={pathOf(w)}>{nameOf(w)}</a> : <span>{nameOf(w)}</span>}<span class="house">{houseOf(w)}</span></span><span><b>{w.data.rating}</b>/10</span></li>)}</ul>
+      </section>
+    )}
+    {(places.length > 0 || layered > 0) && (
+      <section class="rows">
+        <h2>Where and how</h2>
+        <ul>
+          {top(places).map((p) => <li class="row"><span>{cap(p.name)}</span><span>{p.n}</span></li>)}
+          {layered > 0 && <li class="row"><span>Layered</span><span>{layered}</span></li>}
+        </ul>
+      </section>
+    )}
   </article>
 </Base>
+
+<style>
+  .prose { margin-bottom: 32px; }
+  .line { display: flex; gap: 2px; height: 4px; }
+  .line i { flex: 1 1 0; background: currentColor; }
+  .times p { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 12px; font: 14px/24px var(--mono); color: var(--muted); }
+  .rows, .rows + .rows { margin-top: 56px; }
+</style>

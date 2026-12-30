@@ -1,0 +1,10 @@
+---
+import Base from "../../layouts/Base.astro";
+import Calendar from "../../components/Calendar.astro";
+import { calendarMonths, getWears } from "../../lib/journal";
+const wears = await getWears();
+const month = calendarMonths(wears).at(-1);
+---
+<Base title="Calendar" description="The fragrances worn, day by day.">
+  {month && <Calendar month={month} wears={wears} />}
+</Base>

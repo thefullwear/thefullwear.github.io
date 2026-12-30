@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import Journal from "../components/Journal.astro";
+import { getMonthly, getWears, journalMonths, monthName } from "../lib/journal";
+export async function getStaticPaths() {
+  return journalMonths([...(await getWears()), ...(await getMonthly())]).map((month) => ({ params: { month } }));
+}
+const { month } = Astro.params;
+---
+<Base title={monthName(month)} description={`The fragrances worn in ${monthName(month)}.`}>
+  <Journal month={month} />
+</Base>

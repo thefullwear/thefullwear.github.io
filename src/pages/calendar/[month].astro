@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import Calendar from "../../components/Calendar.astro";
+import { calendarMonths, getWears, monthName } from "../../lib/journal";
+export async function getStaticPaths() {
+  const wears = await getWears();
+  return calendarMonths(wears).map((month) => ({ params: { month }, props: { month, wears } }));
+}
+const { month, wears } = Astro.props;
+---
+<Base title={`Calendar, ${monthName(month)}`} description={`The fragrances worn in ${monthName(month)}, day by day.`}>
+  <Calendar month={month} wears={wears} />
+</Base>

@@ -1,11 +1,31 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { getMonthly, monthlyPath } from "../../lib/journal";
+import { fragranceCount, getMonthly, getWears, monthlyPath, monthName, plural } from "../../lib/journal";
+const wears = await getWears();
 const monthly = await getMonthly();
 ---
-<Base title="Monthly">
-  <h1 class="page-title">Monthly</h1>
-  <ul class="plain">
-    {monthly.map((m) => <li><a href={monthlyPath(m)}>{m.data.title}</a></li>)}
-  </ul>
+<Base title="Monthly" description="Each month in fragrances: most worn, houses, times of day and places.">
+  <h1 class="visually-hidden">Monthly</h1>
+  <section class="rows first">
+    <h2>Monthly wraps</h2>
+    <ul>
+      {monthly.map((m) => {
+        const [name, year] = monthName(m.id).split(" ");
+        const mine = wears.filter((w) => w.data.date.startsWith(m.id));
+        return (
+          <li>
+            <a class="row" href={monthlyPath(m)}><span>{name}</span>{" "}<span>{year}</span></a>
+            <p class="meta">{plural(mine.length, "wear")}<span>{plural(fragranceCount(mine), "fragrance")}</span></p>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
 </Base>
+
+<style>
+  .first { margin-top: 0; }
+  li { position: relative; padding-bottom: 10px; }
+  .row { padding-bottom: 0; }
+  .row::after { content: ""; position: absolute; inset: 0; }
+</style>

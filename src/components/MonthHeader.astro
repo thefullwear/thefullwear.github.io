@@ -1,0 +1,36 @@
+---
+// Cabeçalho igual nas três visões de um mês: diário, calendário e resumo.
+import { averageRating, fragranceCount, monthName, plural, sprayCount, type Wear } from "../lib/journal";
+interface Props { month: string; wears: Wear[]; prev?: string; next?: string; path: (month: string) => string }
+const { month, wears, prev, next, path } = Astro.props;
+const sprays = sprayCount(wears);
+const average = averageRating(wears);
+---
+<header class="month-header">
+  <div>
+    <h1>{monthName(month)}</h1>
+    {(prev || next) && (
+      <nav aria-label="Months">
+        {prev ? <a href={path(prev)} aria-label={monthName(prev)} rel="prev">←</a> : <span aria-hidden="true">←</span>}
+        {next ? <a href={path(next)} aria-label={monthName(next)} rel="next">→</a> : <span aria-hidden="true">→</span>}
+      </nav>
+    )}
+  </div>
+  <div class="totals">
+    <span>{plural(wears.length, "wear")}</span>
+    <span>{plural(fragranceCount(wears), "fragrance")}</span>
+    {sprays > 0 && <span>{plural(sprays, "spray")}</span>}
+    {average && <span>average {average}</span>}
+    <span class="links"><slot /></span>
+  </div>
+</header>
+
+<style>
+  header { margin-bottom: 32px; }
+  header > div:first-child { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-family: var(--mono); color: var(--muted); }
+  nav { display: flex; gap: 16px; margin-right: -14px; }
+  nav > * { display: grid; place-items: center; width: 44px; height: 44px; font-size: 14px; text-decoration: none; }
+  nav > span { color: var(--line); }
+  .totals { display: flex; flex-wrap: wrap; gap: 0 18px; font: 14px/24px var(--mono); color: var(--muted); }
+  .links { display: flex; gap: 18px; margin-left: auto; font-family: var(--sans); }
+</style>
