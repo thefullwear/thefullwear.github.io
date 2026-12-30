@@ -14,7 +14,7 @@ const d = wear.data;
   {hasText(wear) && <p class="excerpt">{excerpt(wear.body!)}</p>}
   {(d.time || d.longevity !== undefined || d.projection || d.sillage) && <p class="meta">
     <Time time={d.time} />
-    {d.longevity !== undefined && <span>{d.longevity} h</span>}
+    {d.longevity !== undefined && <span>{typeof d.longevity === "number" ? `${d.longevity} h` : `longevity ${d.longevity}`}</span>}
     {(d.projection || d.sillage) && (
       <span class="pair">
         {d.projection && <span>projection {d.projection}</span>}

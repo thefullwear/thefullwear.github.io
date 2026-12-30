@@ -19,7 +19,7 @@ const list = (xs: string[]) => new Intl.ListFormat("en", { type: "conjunction" }
 const sprays = [d.sprays, d.applied.length ? list(d.applied) : undefined].filter((x) => x !== undefined).join(", ");
 const weather = [d.temperature !== undefined ? `${d.temperature} °C` : undefined, d.weather].filter(Boolean).join(", ");
 const rows = [
-  ["Longevity", d.longevity !== undefined ? `${d.longevity} h` : ""],
+  ["Longevity", typeof d.longevity === "number" ? `${d.longevity} h` : d.longevity ?? ""],
   ["Projection", d.projection ?? ""],
   ["Sillage", d.sillage ?? ""],
   ["Sprays", sprays],

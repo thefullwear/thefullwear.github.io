@@ -158,12 +158,14 @@ for (const { properties: p } of rows) {
   for (let i = 2; files.has(id); i++) id = `${base}-${i}`;
 
   const where = many(p["Applied where"]);
+  // Zero hora não existe: conta como "não avaliada", igual à caixa do Notion.
+  const longevity = num(p["Longevity (h)"]) || undefined;
   const data = {
     date,
     fragrances: worn.map(({ name, house }) => ({ name, house })),
     time: one(p["Time of day"]),
     rating: num(p["Wear rating"]),
-    longevity: num(p["Longevity (h)"]),
+    longevity: longevity ?? (p["Longevity not assessed"]?.checkbox || num(p["Longevity (h)"]) === 0 ? "not assessed" : undefined),
     projection: level(p.Projection),
     sillage: level(p.Sillage),
     sprays: num(p.Sprays),

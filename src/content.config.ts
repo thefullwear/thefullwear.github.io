@@ -15,7 +15,8 @@ const wears = defineCollection({
       fragrances: z.array(z.object({ name: z.string(), house: z.string().default("") })).min(1),
       time: z.enum(["morning", "day", "all day", "scent of the day", "afternoon", "evening"]).optional(),
       rating: z.number().min(0).max(10).optional(),
-      longevity: z.number().optional(),
+      // Horas, ou "not assessed" quando não deu para avaliar.
+      longevity: z.union([z.number().positive(), z.literal("not assessed")]).optional(),
       projection: level.optional(),
       sillage: level.optional(),
       sprays: z.number().optional(),
